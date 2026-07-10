@@ -18,12 +18,14 @@ class AppSidebar extends StatelessWidget {
     required this.isResident,
     this.onLogout,
     this.residentName,
+    this.residentEventsCount = 0,
   });
 
   final String currentRoute;
   final bool isResident;
   final VoidCallback? onLogout;
   final String? residentName;
+  final int residentEventsCount;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +116,7 @@ class AppSidebar extends StatelessWidget {
                         (item) => _NavItem(
                           item: item,
                           active: currentRoute == item.route,
+                          badgeCount: _badgeCountFor(item),
                         ),
                       )
                       .toList(),
@@ -233,6 +236,11 @@ class AppSidebar extends StatelessWidget {
     ),
     SidebarItem('Logs', AppRoutes.residentLogs, Icons.history),
   ];
+
+  int _badgeCountFor(SidebarItem item) {
+    if (!isResident || item.route != AppRoutes.residentEvents) return 0;
+    return residentEventsCount;
+  }
 }
 
 class _Section extends StatelessWidget {
@@ -269,12 +277,18 @@ class _Section extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.item, required this.active});
+  const _NavItem({
+    required this.item,
+    required this.active,
+    this.badgeCount = 0,
+  });
   final SidebarItem item;
   final bool active;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
+    final showBadge = badgeCount > 0;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: InkWell(
@@ -294,14 +308,40 @@ class _NavItem extends StatelessWidget {
                 color: active ? AppColors.blue700 : AppColors.slate600,
               ),
               const SizedBox(width: 12),
-              Text(
-                item.label,
-                style: TextStyle(
-                  color: active ? AppColors.blue700 : AppColors.slate600,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
+              Expanded(
+                child: Text(
+                  item.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: active ? AppColors.blue700 : AppColors.slate600,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
                 ),
               ),
+              if (showBadge) ...[
+                const SizedBox(width: 8),
+                Container(
+                  constraints: const BoxConstraints(minWidth: 22),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.red600,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    badgeCount > 99 ? '99+' : '$badgeCount',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

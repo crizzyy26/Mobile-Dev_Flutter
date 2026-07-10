@@ -20,7 +20,6 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resident = StorageService.currentResident();
     Future<void> handleLogout() async {
       final confirmed = await showConfirmationModal(
         context,
@@ -35,11 +34,28 @@ class AppShell extends StatelessWidget {
       Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
     }
 
-    Widget sidebar() => AppSidebar(
-      currentRoute: currentRoute,
-      isResident: isResident,
-      residentName: resident?['name']?.toString(),
-      onLogout: handleLogout,
+    int residentEventsCount() {
+      if (!isResident) return 0;
+      return StorageService.events()
+          .where(
+            (event) =>
+                !event.isCompleted && event.submittedBy != 'Resident Portal',
+          )
+          .length;
+    }
+
+    Widget sidebar() => ValueListenableBuilder<int>(
+      valueListenable: StorageService.revision,
+      builder: (context, revision, child) {
+        final currentResident = StorageService.currentResident();
+        return AppSidebar(
+          currentRoute: currentRoute,
+          isResident: isResident,
+          residentName: currentResident?['name']?.toString(),
+          residentEventsCount: residentEventsCount(),
+          onLogout: handleLogout,
+        );
+      },
     );
 
     Widget content(double width) => SingleChildScrollView(
