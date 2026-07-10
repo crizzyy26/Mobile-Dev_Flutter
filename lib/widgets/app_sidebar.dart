@@ -289,6 +289,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showBadge = badgeCount > 0;
+    final label = showBadge ? '${item.label} ($badgeCount)' : item.label;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: InkWell(
@@ -310,7 +311,7 @@ class _NavItem extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  item.label,
+                  label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: active ? AppColors.blue700 : AppColors.slate600,
@@ -319,29 +320,6 @@ class _NavItem extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showBadge) ...[
-                const SizedBox(width: 8),
-                Container(
-                  constraints: const BoxConstraints(minWidth: 22),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 7,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.red600,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    badgeCount > 99 ? '99+' : '$badgeCount',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
